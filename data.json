@@ -1,5 +1,6 @@
 {
   "updatedAt": "2026-12-09T23:00:00Z",
+  "sportsdbIds": { "motor": "147435", "league": "4422" },
   "nextMatch": {
     "homeTeam": "Motor Lublin",
     "awayTeam": "Widzew Łódź",

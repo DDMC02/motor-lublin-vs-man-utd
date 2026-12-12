@@ -31,6 +31,8 @@ BASE = f"https://www.thesportsdb.com/api/v1/json/{API_KEY}"
 MOTOR_NAME = "Motor Lublin"
 UTD_NAME = "Manchester United"
 MAX_ATTEMPTS = 3
+# The free key is shared by everyone and rate-limited hard, so space requests out.
+REQUEST_GAP = 0 if API_KEY != "123" else 4
 
 requests_made = 0
 
@@ -48,6 +50,8 @@ def api(endpoint: str, **params) -> dict:
             url, headers={"User-Agent": "Mozilla/5.0 (match-tracker)", "Accept": "application/json"}
         )
         try:
+            if requests_made:
+                time.sleep(REQUEST_GAP)
             requests_made += 1
             with urllib.request.urlopen(req, timeout=20) as resp:
                 text = resp.read().decode("utf-8")
@@ -63,7 +67,7 @@ def api(endpoint: str, **params) -> dict:
         except (urllib.error.URLError, TimeoutError) as exc:
             last_exc = exc
         if attempt < MAX_ATTEMPTS:
-            delay = 2 ** attempt * 2
+            delay = 15 * attempt if getattr(last_exc, "code", None) == 429 else 2 ** attempt * 2
             print(f"{endpoint}: request failed ({last_exc}); retrying in {delay}s")
             time.sleep(delay)
     raise ApiError(f"{endpoint}: giving up after {MAX_ATTEMPTS} attempts: {last_exc}")
@@ -130,6 +134,17 @@ def comp_name(ev: dict) -> str:
     return "Premier League" if league == "English Premier League" else league
 
 
+def team_ids(data: dict) -> dict:
+    """Team/league IDs, looked up once and then stored in data.json."""
+    ids = data.setdefault("sportsdbIds", {})
+    if not ids.get("motor"):
+        team = find_team(MOTOR_NAME)
+        ids["motor"], ids["league"] = team["idTeam"], team.get("idLeague") or ""
+    if not ids.get("utd"):
+        ids["utd"] = find_team(UTD_NAME)["idTeam"]
+    return ids
+
+
 def find_team(name: str) -> dict:
     teams = api("searchteams.php", t=name).get("teams") or []
     team = next((t for t in teams if name.lower() in (t.get("strTeam") or "").lower()), None)
@@ -138,7 +153,7 @@ def find_team(name: str) -> dict:
     return team
 
 
-def team_events(team_id: str, league_id: str | None, season: str, now: datetime) -> tuple[list, list]:
+def team_events(team_id: str, now: datetime) -> tuple[list, list]:
     """Return (finished newest-first, upcoming soonest-first) for a team."""
     events: dict[str, dict] = {}
     for endpoint, key in (("eventslast.php", "results"), ("eventsnext.php", "events")):
@@ -146,17 +161,7 @@ def team_events(team_id: str, league_id: str | None, season: str, now: datetime)
         rows = (got or {}).get(key) or []
         print(f"{endpoint}: {len(rows)} events")
         for ev in rows:
-            events[ev.get("idEvent") or id(ev)] = ev
-    if league_id:
-        got = optional("eventsseason.php", api, "eventsseason.php", id=league_id, s=season)
-        rows = [
-            ev
-            for ev in (got or {}).get("events") or []
-            if team_id in (ev.get("idHomeTeam"), ev.get("idAwayTeam"))
-        ]
-        print(f"eventsseason.php: {len(rows)} events for this team")
-        for ev in rows:
-            events[ev.get("idEvent") or id(ev)] = ev
+            events[ev.get("idEvent") or str(id(ev))] = ev
 
     done, future = [], []
     for ev in events.values():
@@ -234,8 +239,19 @@ def build_recent(results: list, old_recent: list) -> list:
     # Match existing entries by date so hand-entered details and Polish
     # spellings are kept and no requests are spent re-fetching them.
     old = {r["date"][:10]: r for r in old_recent}
+    new_dates = {ev["_iso"][:10] for ev in results}
+    # The free key returns only the latest result or two, so merge them into
+    # the existing list rather than replacing it.
+    merged = [{"_ev": ev, "date": ev["_iso"][:10]} for ev in results] + [
+        r for r in old_recent if r["date"][:10] not in new_dates
+    ]
+    merged = sorted(merged, key=lambda r: r["date"], reverse=True)[:5]
     out = []
-    for ev in results[:5]:
+    for item in merged:
+        if "_ev" not in item:
+            out.append(item)
+            continue
+        ev = item["_ev"]
         date = ev["_iso"][:10]
         venue = ev.get("strVenue") or ""
         entry = {
@@ -316,67 +332,60 @@ def build_standings(league_id: str, season: str, motor_id: str) -> list | None:
     return out
 
 
-def h2h_from(results: list, opponent_id: str, before: str) -> list:
-    out = []
-    for ev in results:
-        if opponent_id in (ev.get("idHomeTeam"), ev.get("idAwayTeam")) and ev["_iso"] < before:
-            out.append(
-                {
-                    "date": ev["_iso"][:10],
-                    "home": clean_name(ev.get("strHomeTeam")),
-                    "away": clean_name(ev.get("strAwayTeam")),
-                    "score": f"{ev['intHomeScore']}–{ev['intAwayScore']}",
-                }
-            )
-    return out[:4]
+def update_motor(data: dict, ids: dict, season: str, now: datetime) -> None:
+    motor_id, league_id = ids["motor"], ids.get("league")
+    print(f"Motor Lublin id={motor_id} league={league_id} season={season}")
 
-
-def update_motor(data: dict, season: str, now: datetime) -> None:
-    team = find_team(MOTOR_NAME)
-    motor_id, league_id = team["idTeam"], team.get("idLeague")
-    print(f"Motor Lublin id={motor_id} league={league_id} ({team.get('strLeague')}) season={season}")
-
-    results, future = team_events(motor_id, league_id, season, now)
+    results, future = team_events(motor_id, now)
     if not results and not future:
         raise ApiError("No Motor Lublin matches returned at all")
 
     if results:
         data["recent"] = build_recent(results, data.get("recent") or [])
 
+    # Fixtures: merge what the API returned with what we already had (the
+    # free key only returns the next one), keyed by date, future only.
     old_next = data.get("nextMatch") or {}
-    old_fixtures = (data.get("upcoming") or []) + [
-        {
-            "home": old_next.get("homeTeam"),
-            "away": old_next.get("awayTeam"),
-            "dateUtc": old_next.get("kickoffUtc"),
-            "venue": old_next.get("venue"),
-            "city": old_next.get("city"),
-            "note": old_next.get("note"),
-        }
-    ]
-    if future:
-        ev = future[0]
-        nxt = build_fixture(ev, old_fixtures)
+    old_fixtures = list(data.get("upcoming") or [])
+    if old_next.get("kickoffUtc"):
+        old_fixtures.append(
+            {
+                "home": old_next.get("homeTeam"),
+                "away": old_next.get("awayTeam"),
+                "dateUtc": old_next.get("kickoffUtc"),
+                "comp": old_next.get("comp"),
+                "round": old_next.get("competition"),
+                "venue": old_next.get("venue"),
+                "city": old_next.get("city"),
+                "note": old_next.get("note"),
+            }
+        )
+    by_date = {f["dateUtc"][:10]: f for f in old_fixtures if f.get("dateUtc")}
+    for ev in future:
+        built = build_fixture(ev, old_fixtures)
+        by_date[built["dateUtc"][:10]] = built
+    now_iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    fixtures = sorted((f for f in by_date.values() if f["dateUtc"] > now_iso), key=lambda f: f["dateUtc"])
+
+    if fixtures:
+        nxt = fixtures[0]
         same_match = (old_next.get("kickoffUtc") or "")[:10] == nxt["dateUtc"][:10]
-        opp_id = ev.get("idAwayTeam") if ev.get("idHomeTeam") == motor_id else ev.get("idHomeTeam")
-        h2h = h2h_from(results, opp_id, nxt["dateUtc"]) if opp_id else []
-        data["nextMatch"] = {
+        next_match = {
             "homeTeam": nxt["home"],
             "awayTeam": nxt["away"],
-            "competition": nxt["round"] or nxt["comp"],
-            "comp": nxt["comp"],
+            "competition": nxt.get("round") or nxt.get("comp") or "",
+            "comp": nxt.get("comp") or "Ekstraklasa",
             "kickoffUtc": nxt["dateUtc"],
-            "venue": nxt["venue"],
-            "city": nxt["city"],
-            # Our own results only go back a few games; keep the richer
-            # hand-entered list when it's still the same fixture.
-            "h2h": old_next.get("h2h") if same_match and old_next.get("h2h") else h2h,
+            "venue": nxt.get("venue") or "",
+            "city": nxt.get("city") or "",
+            "h2h": old_next.get("h2h") if same_match and old_next.get("h2h") else h2h_from_recent(data, nxt),
         }
         if nxt.get("note"):
-            data["nextMatch"]["note"] = nxt["note"]
-        data["upcoming"] = [build_fixture(e, old_fixtures) for e in future[1:6]]
+            next_match["note"] = nxt["note"]
+        data["nextMatch"] = next_match
+        data["upcoming"] = [{k: v for k, v in f.items() if v} for f in fixtures[1:6]]
     else:
-        print("No upcoming Motor fixtures returned; keeping the existing next match")
+        print("No upcoming Motor fixtures known; keeping the existing next match")
 
     if league_id:
         standings = optional("league table", build_standings, league_id, season, motor_id)
@@ -384,13 +393,24 @@ def update_motor(data: dict, season: str, now: datetime) -> None:
             data["standings"] = standings
 
 
+def h2h_from_recent(data: dict, fixture: dict) -> list:
+    """Past meetings with the next opponent, from our stored results."""
+    opponent = fixture["away"] if fixture["home"] == MOTOR_NAME else fixture["home"]
+    key = opponent.split()[0].lower()
+    out = []
+    for r in data.get("recent") or []:
+        if key in r["home"].lower() or key in r["away"].lower():
+            out.append({"date": r["date"], "home": r["home"], "away": r["away"],
+                        "score": f"{r['homeScore']}–{r['awayScore']}"})
+    return out[:4]
+
+
 # --- Manchester United -----------------------------------------------------
 
 
-def update_utd(data: dict, now: datetime) -> None:
-    team = find_team(UTD_NAME)
-    utd_id = team["idTeam"]
-    results, future = team_events(utd_id, None, "", now)
+def update_utd(data: dict, ids: dict, now: datetime) -> None:
+    utd_id = ids["utd"]
+    results, future = team_events(utd_id, now)
     if not results and not future:
         raise ApiError("No Manchester United matches returned at all")
     utd = data.setdefault("manUtd", {})
@@ -450,8 +470,9 @@ def main() -> int:
     print(f"Using {'premium' if API_KEY != '123' else 'free test'} TheSportsDB key")
 
     try:
-        update_motor(data, season_label(now), now)
-        update_utd(data, now)
+        ids = team_ids(data)
+        update_motor(data, ids, season_label(now), now)
+        update_utd(data, ids, now)
     except ApiError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         print(f"Requests used this run: {requests_made}")
