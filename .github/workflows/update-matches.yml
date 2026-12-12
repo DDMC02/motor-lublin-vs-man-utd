@@ -22,6 +22,8 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch latest match data
+        env:
+          THESPORTSDB_API_KEY: ${{ secrets.THESPORTSDB_API_KEY }}
         run: python3 scripts/update_data.py
 
       - name: Commit updated data.json

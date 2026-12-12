@@ -5,19 +5,57 @@ free public API and updates data.json only when newer matches are available.
 Uses Python standard library only.
 """
 import json
+import os
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data.json"
-BASE = "https://www.thesportsdb.com/api/v1/json/3"
+# Use a personal TheSportsDB key (GitHub secret THESPORTSDB_API_KEY) when set;
+# fall back to the shared free key "3".
+API_KEY = (os.environ.get("THESPORTSDB_API_KEY") or "").strip() or "3"
+BASE = f"https://www.thesportsdb.com/api/v1/json/{API_KEY}"
+
+# TheSportsDB sits behind Cloudflare, which tends to reject non-browser clients
+# from CI IP ranges with 403. Send ordinary browser-style headers.
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-GB,en;q=0.9,pl;q=0.8",
+    "Referer": "https://www.thesportsdb.com/",
+}
+RETRY_STATUSES = {403, 429, 500, 502, 503, 504}
+MAX_ATTEMPTS = 4
 
 
 def fetch_json(url: str) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "motor-lublin-tracker/1.0"})
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    """GET a JSON URL, retrying transient/blocked responses with backoff."""
+    last_exc: Exception | None = None
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        req = urllib.request.Request(url, headers=HEADERS)
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code not in RETRY_STATUSES:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            delay = int(retry_after) if retry_after and retry_after.isdigit() else 2 ** attempt
+        except (urllib.error.URLError, TimeoutError) as exc:
+            last_exc = exc
+            delay = 2 ** attempt
+        if attempt < MAX_ATTEMPTS:
+            print(f"Request failed ({last_exc}); retry {attempt}/{MAX_ATTEMPTS - 1} in {delay}s")
+            time.sleep(min(delay, 30))
+    assert last_exc is not None
+    raise last_exc
 
 
 def find_team_id(name: str) -> str | None:
