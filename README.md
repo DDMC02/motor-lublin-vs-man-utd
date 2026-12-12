@@ -24,7 +24,7 @@ A mobile-first matchday web app tracking **Motor Lublin's** Ekstraklasa schedule
   - Offline support via Service Worker (`sw.js`).
   - **EN / PL Language Toggle** persisted in `localStorage`.
 - **Auto-Updating Data**:
-  - Match data lives in `data.json` and is refreshed twice a week by `.github/workflows/update-matches.yml` (`scripts/update_data.py`).
+  - Match data lives in `data.json` and is refreshed daily from [TheSportsDB](https://www.thesportsdb.com/) by `.github/workflows/update-matches.yml` (`scripts/update_data.py`).
 
 ## Running Locally
 

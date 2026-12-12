@@ -1,32 +1,22 @@
 {
-  "updatedAt": "2026-12-09T23:00:00Z",
+  "updatedAt": "2026-12-12T19:58:30Z",
+  "sportsdbIds": {
+    "motor": "147435",
+    "league": "4422",
+    "utd": "133612"
+  },
   "nextMatch": {
-    "homeTeam": "Motor Lublin",
-    "awayTeam": "Widzew Łódź",
-    "competition": "Round 18",
-    "comp": "PKO BP Ekstraklasa",
-    "kickoffUtc": "2026-12-12T16:30:00Z",
-    "venue": "Arena Lublin",
-    "city": "Lublin",
-    "note": "Final Ekstraklasa fixture of 2026 before the winter break. Motor will look to snap a three-match winless run at home.",
-    "h2h": [
-      { "date": "2026-07-26", "home": "Widzew Łódź", "away": "Motor Lublin", "score": "2–2" },
-      { "date": "2026-04-26", "home": "Widzew Łódź", "away": "Motor Lublin", "score": "2–0" },
-      { "date": "2025-10-24", "home": "Motor Lublin", "away": "Widzew Łódź", "score": "3–0" },
-      { "date": "2025-04-19", "home": "Widzew Łódź", "away": "Motor Lublin", "score": "1–2" }
-    ]
+    "homeTeam": "Jagiellonia Białystok",
+    "awayTeam": "Motor Lublin",
+    "competition": "Round 19",
+    "comp": "Ekstraklasa",
+    "kickoffUtc": "2027-01-30T16:30:00Z",
+    "venue": "Chorten Arena",
+    "city": "Białystok",
+    "h2h": [],
+    "note": "First match back after the Ekstraklasa winter break, opening 2027 away in Białystok."
   },
   "upcoming": [
-    {
-      "home": "Jagiellonia Białystok",
-      "away": "Motor Lublin",
-      "dateUtc": "2027-01-30T16:30:00Z",
-      "comp": "Ekstraklasa",
-      "round": "Round 19",
-      "venue": "Chorten Arena",
-      "city": "Białystok",
-      "note": "First match back after the Ekstraklasa winter break, opening 2027 away in Białystok."
-    },
     {
       "home": "Motor Lublin",
       "away": "Pogoń Szczecin",
@@ -71,6 +61,16 @@
   "recent": [
     {
       "home": "Motor Lublin",
+      "away": "Widzew Łódź",
+      "homeScore": 1,
+      "awayScore": 3,
+      "date": "2026-12-12",
+      "comp": "Ekstraklasa",
+      "round": "Round 18",
+      "venue": "Motor Lublin Arena"
+    },
+    {
+      "home": "Motor Lublin",
       "away": "Lech Poznań",
       "homeScore": 2,
       "awayScore": 2,
@@ -80,22 +80,64 @@
       "venue": "Arena Lublin, Lublin",
       "goals": {
         "home": [
-          { "player": "Rony Lopes", "min": "45+6'" },
-          { "player": "Rony Lopes", "min": "74'" }
+          {
+            "player": "Rony Lopes",
+            "min": "45+6'"
+          },
+          {
+            "player": "Rony Lopes",
+            "min": "74'"
+          }
         ],
         "away": [
-          { "player": "Karol Delikat", "min": "43'" },
-          { "player": "Leo Bengtsson", "min": "52'" }
+          {
+            "player": "Karol Delikat",
+            "min": "43'"
+          },
+          {
+            "player": "Leo Bengtsson",
+            "min": "52'"
+          }
         ]
       },
       "stats": [
-        { "label": "Possession", "home": 52, "away": 48, "suffix": "%" },
-        { "label": "Expected Goals (xG)", "home": 1.24, "away": 1.29 },
-        { "label": "Total Shots", "home": 15, "away": 12 },
-        { "label": "Shots on Target", "home": 4, "away": 5 },
-        { "label": "Corner Kicks", "home": 5, "away": 5 },
-        { "label": "Fouls", "home": 14, "away": 9 },
-        { "label": "Pass Accuracy", "home": 86, "away": 86, "suffix": "%" }
+        {
+          "label": "Possession",
+          "home": 52,
+          "away": 48,
+          "suffix": "%"
+        },
+        {
+          "label": "Expected Goals (xG)",
+          "home": 1.24,
+          "away": 1.29
+        },
+        {
+          "label": "Total Shots",
+          "home": 15,
+          "away": 12
+        },
+        {
+          "label": "Shots on Target",
+          "home": 4,
+          "away": 5
+        },
+        {
+          "label": "Corner Kicks",
+          "home": 5,
+          "away": 5
+        },
+        {
+          "label": "Fouls",
+          "home": 14,
+          "away": 9
+        },
+        {
+          "label": "Pass Accuracy",
+          "home": 86,
+          "away": 86,
+          "suffix": "%"
+        }
       ]
     },
     {
@@ -108,17 +150,56 @@
       "round": "Round 16",
       "venue": "Stadion im. Henryka Reymana, Kraków",
       "goals": {
-        "home": [{ "player": "Élie Youan", "min": "79'" }],
-        "away": [{ "player": "Paskal Meyer", "min": "83'" }]
+        "home": [
+          {
+            "player": "Élie Youan",
+            "min": "79'"
+          }
+        ],
+        "away": [
+          {
+            "player": "Paskal Meyer",
+            "min": "83'"
+          }
+        ]
       },
       "stats": [
-        { "label": "Possession", "home": 52, "away": 48, "suffix": "%" },
-        { "label": "Total Shots", "home": 21, "away": 12 },
-        { "label": "Shots on Target", "home": 6, "away": 4 },
-        { "label": "Corner Kicks", "home": 3, "away": 2 },
-        { "label": "Fouls", "home": 6, "away": 18 },
-        { "label": "Yellow Cards", "home": 0, "away": 4 },
-        { "label": "Red Cards", "home": 0, "away": 1 }
+        {
+          "label": "Possession",
+          "home": 52,
+          "away": 48,
+          "suffix": "%"
+        },
+        {
+          "label": "Total Shots",
+          "home": 21,
+          "away": 12
+        },
+        {
+          "label": "Shots on Target",
+          "home": 6,
+          "away": 4
+        },
+        {
+          "label": "Corner Kicks",
+          "home": 3,
+          "away": 2
+        },
+        {
+          "label": "Fouls",
+          "home": 6,
+          "away": 18
+        },
+        {
+          "label": "Yellow Cards",
+          "home": 0,
+          "away": 4
+        },
+        {
+          "label": "Red Cards",
+          "home": 0,
+          "away": 1
+        }
       ]
     },
     {
@@ -132,17 +213,49 @@
       "venue": "Synerise Arena, Kraków",
       "goals": {
         "home": [
-          { "player": "Mateusz Wieteska", "min": "30'" },
-          { "player": "Jesús de la Rosa", "min": "66'" }
+          {
+            "player": "Mateusz Wieteska",
+            "min": "30'"
+          },
+          {
+            "player": "Jesús de la Rosa",
+            "min": "66'"
+          }
         ],
-        "away": [{ "player": "Fábio Ronaldo", "min": "24'" }]
+        "away": [
+          {
+            "player": "Fábio Ronaldo",
+            "min": "24'"
+          }
+        ]
       },
       "stats": [
-        { "label": "Possession", "home": 42, "away": 58, "suffix": "%" },
-        { "label": "Expected Goals (xG)", "home": 2.23, "away": 2.06 },
-        { "label": "Total Shots", "home": 17, "away": 21 },
-        { "label": "Shots on Target", "home": 4, "away": 6 },
-        { "label": "Yellow Cards", "home": 2, "away": 0 }
+        {
+          "label": "Possession",
+          "home": 42,
+          "away": 58,
+          "suffix": "%"
+        },
+        {
+          "label": "Expected Goals (xG)",
+          "home": 2.23,
+          "away": 2.06
+        },
+        {
+          "label": "Total Shots",
+          "home": 17,
+          "away": 21
+        },
+        {
+          "label": "Shots on Target",
+          "home": 4,
+          "away": 6
+        },
+        {
+          "label": "Yellow Cards",
+          "home": 2,
+          "away": 0
+        }
       ]
     },
     {
@@ -156,61 +269,131 @@
       "venue": "Arena Lublin, Lublin",
       "goals": {
         "home": [
-          { "player": "Bartosz Bereszyński", "min": "2'" },
-          { "player": "Mbaye Ndiaye", "min": "54'" },
-          { "player": "Karol Czubak", "min": "90+7'" }
+          {
+            "player": "Bartosz Bereszyński",
+            "min": "2'"
+          },
+          {
+            "player": "Mbaye Ndiaye",
+            "min": "54'"
+          },
+          {
+            "player": "Karol Czubak",
+            "min": "90+7'"
+          }
         ],
         "away": [
-          { "player": "Afonso Silva", "min": "31'" },
-          { "player": "Olaf Kobacki", "min": "33'" }
+          {
+            "player": "Afonso Silva",
+            "min": "31'"
+          },
+          {
+            "player": "Olaf Kobacki",
+            "min": "33'"
+          }
         ]
       },
       "stats": [
-        { "label": "Possession", "home": 60, "away": 40, "suffix": "%" },
-        { "label": "Total Shots", "home": 27, "away": 10 },
-        { "label": "Shots on Target", "home": 6, "away": 4 },
-        { "label": "Corner Kicks", "home": 8, "away": 6 },
-        { "label": "Fouls", "home": 14, "away": 12 },
-        { "label": "Yellow Cards", "home": 6, "away": 3 },
-        { "label": "Red Cards", "home": 0, "away": 1 }
-      ]
-    },
-    {
-      "home": "Cracovia Kraków",
-      "away": "Motor Lublin",
-      "homeScore": 1,
-      "awayScore": 2,
-      "date": "2026-10-30",
-      "comp": "Ekstraklasa",
-      "round": "Round 13",
-      "venue": "Stadion im. Józefa Piłsudskiego, Kraków",
-      "goals": {
-        "home": [{ "player": "Ajdin Hasić", "min": "13'" }],
-        "away": [
-          { "player": "Tin Plavotić", "min": "23'" },
-          { "player": "Rony Lopes", "min": "40'" }
-        ]
-      },
-      "stats": [
-        { "label": "Possession", "home": 52, "away": 48, "suffix": "%" },
-        { "label": "Expected Goals (xG)", "home": 1.38, "away": 2.13 },
-        { "label": "Total Shots", "home": 19, "away": 19 },
-        { "label": "Shots on Target", "home": 6, "away": 8 },
-        { "label": "Corner Kicks", "home": 11, "away": 5 },
-        { "label": "Fouls", "home": 8, "away": 8 },
-        { "label": "Yellow Cards", "home": 4, "away": 1 }
+        {
+          "label": "Possession",
+          "home": 60,
+          "away": 40,
+          "suffix": "%"
+        },
+        {
+          "label": "Total Shots",
+          "home": 27,
+          "away": 10
+        },
+        {
+          "label": "Shots on Target",
+          "home": 6,
+          "away": 4
+        },
+        {
+          "label": "Corner Kicks",
+          "home": 8,
+          "away": 6
+        },
+        {
+          "label": "Fouls",
+          "home": 14,
+          "away": 12
+        },
+        {
+          "label": "Yellow Cards",
+          "home": 6,
+          "away": 3
+        },
+        {
+          "label": "Red Cards",
+          "home": 0,
+          "away": 1
+        }
       ]
     }
   ],
   "standings": [
-    { "pos": 1, "team": "Górnik Zabrze", "played": 17, "gd": "+14", "pts": 37, "zone": "europe" },
-    { "pos": 2, "team": "Lech Poznań", "played": 16, "gd": "+16", "pts": 36, "zone": "europe" },
-    { "pos": 3, "team": "Legia Warszawa", "played": 17, "gd": "+11", "pts": 31, "zone": "europe" },
-    { "pos": 9, "team": "Widzew Łódź", "played": 17, "gd": "-1", "pts": 22 },
-    { "pos": 10, "team": "Cracovia", "played": 17, "gd": "-2", "pts": 21 },
-    { "pos": 11, "team": "Motor Lublin", "played": 17, "gd": "-3", "pts": 21, "isMotor": true },
-    { "pos": 12, "team": "Korona Kielce", "played": 17, "gd": "-4", "pts": 21 },
-    { "pos": 13, "team": "Raków Częstochowa", "played": 17, "gd": "-5", "pts": 18 }
+    {
+      "pos": 1,
+      "team": "Górnik Zabrze",
+      "played": 17,
+      "gd": "+14",
+      "pts": 37,
+      "zone": "europe"
+    },
+    {
+      "pos": 2,
+      "team": "Lech Poznań",
+      "played": 16,
+      "gd": "+16",
+      "pts": 36,
+      "zone": "europe"
+    },
+    {
+      "pos": 3,
+      "team": "Legia Warszawa",
+      "played": 17,
+      "gd": "+11",
+      "pts": 31,
+      "zone": "europe"
+    },
+    {
+      "pos": 9,
+      "team": "Widzew Łódź",
+      "played": 17,
+      "gd": "-1",
+      "pts": 22
+    },
+    {
+      "pos": 10,
+      "team": "Cracovia",
+      "played": 17,
+      "gd": "-2",
+      "pts": 21
+    },
+    {
+      "pos": 11,
+      "team": "Motor Lublin",
+      "played": 17,
+      "gd": "-3",
+      "pts": 21,
+      "isMotor": true
+    },
+    {
+      "pos": 12,
+      "team": "Korona Kielce",
+      "played": 17,
+      "gd": "-4",
+      "pts": 21
+    },
+    {
+      "pos": 13,
+      "team": "Raków Częstochowa",
+      "played": 17,
+      "gd": "-5",
+      "pts": 18
+    }
   ],
   "manUtd": {
     "league": "Premier League",
@@ -224,14 +407,20 @@
     },
     "lastMatch": {
       "home": "Manchester United",
-      "away": "Coventry City",
-      "homeScore": 3,
+      "away": "RB Leipzig",
+      "homeScore": 1,
       "awayScore": 1,
-      "date": "2026-12-05",
-      "comp": "Premier League"
+      "date": "2026-12-08",
+      "comp": "UEFA Champions League"
     },
     "lastWinDate": "2026-12-05",
-    "form": ["W", "L", "L", "L", "D"],
+    "form": [
+      "D",
+      "W",
+      "L",
+      "L",
+      "L"
+    ],
     "majorTrophies": 68,
     "europeanCups": 3,
     "stadium": "Old Trafford",
