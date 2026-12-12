@@ -1242,58 +1242,18 @@ async function loadInitialData() {
 }
 
 async function syncSchedule() {
+  // Match data is refreshed server-side by the GitHub Action (API-Football);
+  // this just pulls the latest data.json so the API key never reaches browsers.
   const btn = document.getElementById("sync-btn");
   btn.textContent = t().refreshing;
   btn.disabled = true;
 
   try {
-    const teamRes = await fetch("https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=Motor%20Lublin");
-    if (!teamRes.ok) throw new Error("Lookup failed");
-    const teamJson = await teamRes.json();
-    const team = teamJson?.teams?.find((tObj) => tObj.strTeam?.toLowerCase().includes("motor lublin"));
-    if (!team?.idTeam) throw new Error("Team not found");
-
-    const [nextRes, lastRes] = await Promise.all([
-      fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsnext.php?id=${team.idTeam}`),
-      fetch(`https://www.thesportsdb.com/api/v1/json/3/eventslast.php?id=${team.idTeam}`),
-    ]);
-
-    if (nextRes.ok) {
-      const nextJson = await nextRes.json();
-      const first = nextJson?.events?.[0];
-      if (first) {
-        const iso = first.strTimestamp || `${first.dateEvent}T${first.strTime || "16:30:00"}Z`;
-        if (new Date(iso).getTime() > Date.now() - 3600000) {
-          appState.nextMatch = {
-            ...appState.nextMatch,
-            homeTeam: first.strHomeTeam,
-            awayTeam: first.strAwayTeam,
-            competition: first.intRound ? `Round ${first.intRound}` : first.strLeague || "Ekstraklasa",
-            kickoffUtc: iso.endsWith("Z") ? iso : `${iso}Z`,
-            venue: first.strVenue || "Arena Lublin",
-          };
-        }
-      }
-    }
-
-    if (lastRes.ok) {
-      const lastJson = await lastRes.json();
-      const mapped = (lastJson?.results || [])
-        .filter((r) => r.intHomeScore !== null && r.intAwayScore !== null)
-        .map((r) => ({
-          home: r.strHomeTeam,
-          away: r.strAwayTeam,
-          homeScore: Number(r.intHomeScore),
-          awayScore: Number(r.intAwayScore),
-          date: r.dateEvent,
-          comp: r.strLeague || "Ekstraklasa",
-          venue: r.strVenue || "",
-        }));
-      const latestLocal = appState.recent?.[0]?.date || "";
-      if (mapped.length > 0 && mapped[0].date > latestLocal) {
-        appState.recent = mapped;
-      }
-    }
+    const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("Fetch failed");
+    const json = await res.json();
+    if (!json?.nextMatch) throw new Error("Bad data");
+    appState = json;
 
     renderNextMatch();
     renderComparison();

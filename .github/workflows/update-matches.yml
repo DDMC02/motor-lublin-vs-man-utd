@@ -2,8 +2,8 @@ name: Update Match Data
 
 on:
   schedule:
-    # Run Sunday and Wednesday at 23:30 UTC after matchdays
-    - cron: "30 23 * * 0,3"
+    # Run daily at 23:30 UTC (about 8 API-Football requests per run; free plan allows 100/day)
+    - cron: "30 23 * * *"
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
 
       - name: Fetch latest match data
         env:
-          THESPORTSDB_API_KEY: ${{ secrets.THESPORTSDB_API_KEY }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: python3 scripts/update_data.py
 
       - name: Commit updated data.json
