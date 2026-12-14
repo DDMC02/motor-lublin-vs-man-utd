@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T10:07:16Z",
+  "updatedAt": "2026-12-14T10:54:00Z",
   "sportsdbIds": {
     "motor": "147435",
     "league": "4422",
@@ -398,12 +398,11 @@
   "manUtd": {
     "league": "Premier League",
     "nextMatch": {
-      "home": "Crystal Palace",
+      "home": "Arsenal",
       "away": "Manchester United",
-      "kickoffUtc": "2026-12-13T19:00:00Z",
-      "venue": "Selhurst Park, London",
-      "comp": "Premier League",
-      "broadcast": "TNT Sports"
+      "kickoffUtc": "2026-12-20T16:30:00Z",
+      "venue": "Emirates Stadium",
+      "comp": "Premier League"
     },
     "lastMatch": {
       "home": "Manchester United",
