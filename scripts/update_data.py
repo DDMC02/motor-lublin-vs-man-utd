@@ -281,6 +281,20 @@ def build_recent(results: list, old_recent: list) -> list:
     return out
 
 
+# Official Ekstraklasa Round 19 schedule:
+# https://ekstraklasa.org/aktualnosci/terminarz-19-kolejki-202627/
+def motor_fixture_kickoff(kickoff: str, home: str | None, away: str | None, comp: str | None) -> str:
+    """Replace the superseded kickoff without overriding other schedule changes."""
+    if (
+        kickoff.startswith("2027-01-30T")
+        and (home or "").strip().casefold() in {"jagiellonia białystok", "jagiellonia bialystok"}
+        and is_motor(away)
+        and comp == "Ekstraklasa"
+    ):
+        return "2027-02-01T18:00:00Z"
+    return kickoff
+
+
 def build_fixture(ev: dict, old_fixtures: list) -> dict:
     out = {
         "home": clean_name(ev.get("strHomeTeam")),
@@ -291,10 +305,11 @@ def build_fixture(ev: dict, old_fixtures: list) -> dict:
         "venue": ev.get("strVenue") or "",
         "city": ev.get("strCity") or "",
     }
+    out["dateUtc"] = motor_fixture_kickoff(out["dateUtc"], out["home"], out["away"], out["comp"])
     for old in old_fixtures:
         if (old.get("dateUtc") or "")[:10] == out["dateUtc"][:10]:
-            for k in ("home", "away", "venue", "city", "note"):
-                if old.get(k):
+            for k in ("home", "away", "venue", "city", "note", "round"):
+                if old.get(k) and (k != "round" or not out[k]):
                     out[k] = old[k]
             break
     return out
@@ -360,7 +375,12 @@ def update_motor(data: dict, ids: dict, season: str, now: datetime) -> None:
                 "note": old_next.get("note"),
             }
         )
-    by_date = {f["dateUtc"][:10]: f for f in old_fixtures if f.get("dateUtc")}
+    # Normalize both copies before indexing so the old date can't become a duplicate.
+    old_fixtures = [
+        dict(f, dateUtc=motor_fixture_kickoff(f["dateUtc"], f.get("home"), f.get("away"), f.get("comp")))
+        for f in old_fixtures if f.get("dateUtc")
+    ]
+    by_date = {f["dateUtc"][:10]: f for f in old_fixtures}
     for ev in future:
         built = build_fixture(ev, old_fixtures)
         by_date[built["dateUtc"][:10]] = built
@@ -369,7 +389,10 @@ def update_motor(data: dict, ids: dict, season: str, now: datetime) -> None:
 
     if fixtures:
         nxt = fixtures[0]
-        same_match = (old_next.get("kickoffUtc") or "")[:10] == nxt["dateUtc"][:10]
+        old_kickoff = motor_fixture_kickoff(
+            old_next.get("kickoffUtc") or "", old_next.get("homeTeam"), old_next.get("awayTeam"), old_next.get("comp")
+        )
+        same_match = old_kickoff[:10] == nxt["dateUtc"][:10]
         next_match = {
             "homeTeam": nxt["home"],
             "awayTeam": nxt["away"],
