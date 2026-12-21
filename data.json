@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T10:54:00Z",
+  "updatedAt": "2026-12-21T02:25:08Z",
   "sportsdbIds": {
     "motor": "147435",
     "league": "4422",
@@ -398,10 +398,10 @@
   "manUtd": {
     "league": "Premier League",
     "nextMatch": {
-      "home": "Arsenal",
-      "away": "Manchester United",
-      "kickoffUtc": "2026-12-20T16:30:00Z",
-      "venue": "Emirates Stadium",
+      "home": "Manchester United",
+      "away": "Nottingham Forest",
+      "kickoffUtc": "2026-12-27T16:30:00Z",
+      "venue": "Old Trafford",
       "comp": "Premier League"
     },
     "lastMatch": {
