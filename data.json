@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T03:00:29Z",
+  "updatedAt": "2026-12-31T03:46:45Z",
   "sportsdbIds": {
     "motor": "147435",
     "league": "4422",
@@ -398,26 +398,26 @@
   "manUtd": {
     "league": "Premier League",
     "nextMatch": {
-      "home": "Manchester United",
-      "away": "Sunderland",
-      "kickoffUtc": "2026-12-30T19:30:00Z",
-      "venue": "Old Trafford",
+      "home": "Brighton and Hove Albion",
+      "away": "Manchester United",
+      "kickoffUtc": "2027-01-02T12:30:00Z",
+      "venue": "American Express Stadium",
       "comp": "Premier League"
     },
     "lastMatch": {
       "home": "Manchester United",
-      "away": "Nottingham Forest",
+      "away": "Sunderland",
       "homeScore": 2,
       "awayScore": 0,
-      "date": "2026-12-27",
+      "date": "2026-12-30",
       "comp": "Premier League"
     },
-    "lastWinDate": "2026-12-27",
+    "lastWinDate": "2026-12-30",
     "form": [
+      "W",
       "W",
       "D",
       "W",
-      "L",
       "L"
     ],
     "majorTrophies": 68,
